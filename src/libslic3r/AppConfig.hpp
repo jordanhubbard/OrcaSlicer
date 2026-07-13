@@ -30,6 +30,11 @@ using namespace nlohmann;
 #define SETTING_NETWORK_PLUGIN_REMIND_LATER "network_plugin_remind_later"
 #define SETTING_USE_ENCRYPTED_TOKEN_FILE "use_encrypted_token_file"
 #define SETTING_CLOUD_PROVIDERS "cloud_providers"
+
+#define SETTING_AI_PROVIDER      "provider"
+#define SETTING_AI_GATEWAY_URL   "gateway_url"
+#define SETTING_AI_API_KEY       "api_key"
+#define SETTING_AI_MODEL         "model"
 #define SETTING_OPENGL_AA_SAMPLES "opengl_antialiasing_samples"
 #define SETTING_OPENGL_FXAA_ENABLED "opengl_fxaa_enabled"
 #define SETTING_OPENGL_FPS_CAP "opengl_fps_cap"
@@ -53,6 +58,24 @@ using namespace nlohmann;
 
 namespace Slic3r {
 
+
+// AI provider configuration stored in the [ai_slicer] section of the app config.
+struct AIProviderConfig
+{
+    std::string provider;     // e.g. "openai", "ollama"
+    std::string gateway_url;  // base URL for the AI gateway
+    // NOTE: api_key is stored in plaintext in the .ini config file; do not store
+    //       production secrets here without additional OS-level protection.
+    std::string api_key;
+    std::string model;        // model identifier, e.g. "gpt-4o"
+
+    bool operator==(const AIProviderConfig& other) const
+    {
+        return provider == other.provider && gateway_url == other.gateway_url &&
+               api_key == other.api_key && model == other.model;
+    }
+    bool operator!=(const AIProviderConfig& other) const { return !operator==(other); }
+};
 
 // Connected LAN mode BambuLab printer
 struct BBLocalMachine
@@ -370,6 +393,7 @@ public:
 	static const std::string SECTION_FILAMENTS;
     static const std::string SECTION_MATERIALS;
     static const std::string SECTION_EMBOSS_STYLE;
+    static const std::string SECTION_AI_SLICER;
 
     std::string get_network_plugin_version() const;
     void set_network_plugin_version(const std::string& version);
@@ -392,6 +416,10 @@ public:
     bool has_cloud_provider(const std::string& provider) const;
     void add_cloud_provider(const std::string& provider);
     void remove_cloud_provider(const std::string& provider);
+
+    // AI slicer configuration accessors
+    AIProviderConfig get_ai_config() const;
+    void set_ai_config(const AIProviderConfig& cfg);
 
 private:
 	template<typename T>

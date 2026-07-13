@@ -47,6 +47,7 @@ static const std::string MODELS_STR = "models";
 const std::string AppConfig::SECTION_FILAMENTS = "filaments";
 const std::string AppConfig::SECTION_MATERIALS = "sla_materials";
 const std::string AppConfig::SECTION_EMBOSS_STYLE = "font";
+const std::string AppConfig::SECTION_AI_SLICER  = "ai_slicer";
 
 std::string AppConfig::get_language_code()
 {
@@ -1760,6 +1761,27 @@ std::string AppConfig::profile_update_url() const
 bool AppConfig::exists()
 {
     return boost::filesystem::exists(config_path());
+}
+
+
+AIProviderConfig AppConfig::get_ai_config() const
+{
+    AIProviderConfig cfg;
+    cfg.provider    = get(SECTION_AI_SLICER, SETTING_AI_PROVIDER);
+    cfg.gateway_url = get(SECTION_AI_SLICER, SETTING_AI_GATEWAY_URL);
+    cfg.api_key     = get(SECTION_AI_SLICER, SETTING_AI_API_KEY);
+    cfg.model       = get(SECTION_AI_SLICER, SETTING_AI_MODEL);
+    return cfg;
+}
+
+void AppConfig::set_ai_config(const AIProviderConfig& cfg)
+{
+    set(SECTION_AI_SLICER, SETTING_AI_PROVIDER,    cfg.provider);
+    set(SECTION_AI_SLICER, SETTING_AI_GATEWAY_URL, cfg.gateway_url);
+    // NOTE: api_key is stored in plaintext in the .ini config file; do not store
+    //       production secrets here without additional OS-level protection.
+    set(SECTION_AI_SLICER, SETTING_AI_API_KEY,     cfg.api_key);
+    set(SECTION_AI_SLICER, SETTING_AI_MODEL,       cfg.model);
 }
 
 }; // namespace Slic3r
