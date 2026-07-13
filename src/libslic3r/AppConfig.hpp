@@ -30,6 +30,10 @@ using namespace nlohmann;
 #define SETTING_NETWORK_PLUGIN_REMIND_LATER "network_plugin_remind_later"
 #define SETTING_USE_ENCRYPTED_TOKEN_FILE "use_encrypted_token_file"
 #define SETTING_CLOUD_PROVIDERS "cloud_providers"
+#define SETTING_AI_SLICER_PROVIDER    "provider"
+#define SETTING_AI_SLICER_GATEWAY_URL "gateway_url"
+#define SETTING_AI_SLICER_API_KEY     "api_key"
+#define SETTING_AI_SLICER_MODEL       "model"
 #define SETTING_OPENGL_AA_SAMPLES "opengl_antialiasing_samples"
 #define SETTING_OPENGL_FXAA_ENABLED "opengl_fxaa_enabled"
 #define SETTING_OPENGL_FPS_CAP "opengl_fps_cap"
@@ -68,6 +72,19 @@ struct BBLocalMachine
     }
     bool operator!=(const BBLocalMachine& other) const { return !operator==(other); }
 };
+
+// Identifies an AI backend used by the ai_slicer feature.
+struct AIProviderConfig {
+    std::string provider;     // e.g. "openai", "ollama"
+    std::string gateway_url;  // base URL for the API endpoint
+    // NOTE: api_key is stored in cleartext in the AppConfig .ini file; do not
+    //       log or expose this value without explicit user consent.
+    std::string api_key;
+    std::string model;        // e.g. "gpt-4o", "llama3"
+};
+
+// Section name used by AppConfig to persist AIProviderConfig fields.
+static constexpr const char* SECTION_AI_SLICER = "ai_slicer";
 
 class AppConfig
 {
@@ -392,6 +409,10 @@ public:
     bool has_cloud_provider(const std::string& provider) const;
     void add_cloud_provider(const std::string& provider);
     void remove_cloud_provider(const std::string& provider);
+
+    // Typed accessors for the ai_slicer AppConfig section.
+    AIProviderConfig get_ai_config() const;
+    void             set_ai_config(const AIProviderConfig& cfg);
 
 private:
 	template<typename T>

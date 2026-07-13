@@ -43,3 +43,46 @@ TEST_CASE("AppConfig network version helpers", "[AppConfig]") {
         REQUIRE(config.is_network_version_skipped("02.01.01.52"));
     }
 }
+
+TEST_CASE("AppConfig ai_slicer section round-trip", "[AppConfig]") {
+    AppConfig config;
+
+    SECTION("defaults are empty strings") {
+        AIProviderConfig cfg = config.get_ai_config();
+        REQUIRE(cfg.provider.empty());
+        REQUIRE(cfg.gateway_url.empty());
+        REQUIRE(cfg.api_key.empty());
+        REQUIRE(cfg.model.empty());
+    }
+
+    SECTION("set and get all fields") {
+        AIProviderConfig in;
+        in.provider    = "openai";
+        in.gateway_url = "https://api.openai.com/v1";
+        in.api_key     = "sk-test-key";
+        in.model       = "gpt-4o";
+        config.set_ai_config(in);
+
+        AIProviderConfig out = config.get_ai_config();
+        REQUIRE(out.provider    == "openai");
+        REQUIRE(out.gateway_url == "https://api.openai.com/v1");
+        REQUIRE(out.api_key     == "sk-test-key");
+        REQUIRE(out.model       == "gpt-4o");
+    }
+
+    SECTION("overwrite existing values") {
+        AIProviderConfig first;
+        first.provider = "ollama";
+        first.model    = "llama3";
+        config.set_ai_config(first);
+
+        AIProviderConfig second;
+        second.provider = "openai";
+        second.model    = "gpt-4o-mini";
+        config.set_ai_config(second);
+
+        AIProviderConfig out = config.get_ai_config();
+        REQUIRE(out.provider == "openai");
+        REQUIRE(out.model    == "gpt-4o-mini");
+    }
+}
