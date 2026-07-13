@@ -1,0 +1,25 @@
+schema: mac.repository_contract.v1
+project: OrcaSlicer-AI
+canonical_remote_url: git@github.com:jordanhubbard/OrcaSlicer.git
+# NOTE: OrcaSlicer's full C++/CMake build is ~9 GB and ~30+ min, impractical to run
+# per-task in a worker sandbox. This contract verifies commit+push + JSON sanity only;
+# real compile/build verification is deferred to PR review / CI on the produced branches.
+platforms:
+  - linux
+  - darwin
+toolchain:
+  required_commands:
+    - git
+    - python3
+bootstrap:
+  command: "true"
+  creates: []
+test:
+  command: "python3 -c \"import glob,json; [json.load(open(f)) for f in glob.glob('resources/profiles/**/*.json', recursive=True)]; print('sanity ok')\""
+evidence:
+  required:
+    - repo.head_sha
+    - repo.pushed
+    - repo.dirty
+    - repo.files_changed
+    - tests
