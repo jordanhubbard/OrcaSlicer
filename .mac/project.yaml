@@ -1,0 +1,32 @@
+schema: mac.repository_contract.v1
+project: OrcaSlicer-AD5M-Klipper
+canonical_remote_url: git@github.com:jordanhubbard/OrcaSlicer.git
+# Scoped for DATA-ONLY work (printer/filament/process profile JSON). Deliberately
+# avoids a full C++/CMake build so profile tasks can be verified by a worker; the
+# OrcaSlicer app build is far too heavy for a worker evidence gate. C++ feature work
+# needs a heavier contract (separate project).
+platforms:
+  - linux
+  - darwin
+toolchain:
+  required_commands:
+    - git
+    - python3
+bootstrap:
+  command: "true"
+  creates: []
+test:
+  # Validate every Flashforge vendor JSON still parses (catches broken profile edits).
+  command: >-
+    python3 -c "import json,glob;
+    [json.load(open(f)) for f in glob.glob('resources/profiles/Flashforge.json')]
+    ;
+    [json.load(open(f)) for f in glob.glob('resources/profiles/Flashforge/**/*.json', recursive=True)]
+    ; print('all Flashforge profile JSON valid')"
+evidence:
+  required:
+    - repo.head_sha
+    - repo.pushed
+    - repo.dirty
+    - repo.files_changed
+    - tests
