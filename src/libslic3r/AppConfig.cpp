@@ -1772,4 +1772,23 @@ bool AppConfig::exists()
     return boost::filesystem::exists(config_path());
 }
 
+AIProviderConfig AppConfig::get_ai_config() const
+{
+    AIProviderConfig cfg;
+    cfg.provider    = get(SECTION_AI_SLICER, SETTING_AI_SLICER_PROVIDER);
+    cfg.gateway_url = get(SECTION_AI_SLICER, SETTING_AI_SLICER_GATEWAY_URL);
+    cfg.api_key     = get(SECTION_AI_SLICER, SETTING_AI_SLICER_API_KEY);
+    cfg.model       = get(SECTION_AI_SLICER, SETTING_AI_SLICER_MODEL);
+    return cfg;
+}
+
+void AppConfig::set_ai_config(const AIProviderConfig& cfg)
+{
+    set(SECTION_AI_SLICER, SETTING_AI_SLICER_PROVIDER,    cfg.provider);
+    set(SECTION_AI_SLICER, SETTING_AI_SLICER_GATEWAY_URL, cfg.gateway_url);
+    // NOTE: api_key is stored in cleartext in the AppConfig .ini file.
+    set(SECTION_AI_SLICER, SETTING_AI_SLICER_API_KEY,     cfg.api_key);
+    set(SECTION_AI_SLICER, SETTING_AI_SLICER_MODEL,       cfg.model);
+}
+
 }; // namespace Slic3r
